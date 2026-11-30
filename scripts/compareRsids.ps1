@@ -32,7 +32,12 @@ function Get-RsidsFromSettings {
         $val = $node.GetAttribute('val', $node.NamespaceURI)
         if ($val) {
             $key = $val.ToUpperInvariant()
-            if (-not $found.ContainsKey($key)) { $found[$key] = $val }
+            if (-not $found.ContainsKey($key)) {
+                $found[$key] = @{ Value = $val; Kinds = @() }
+            }
+            if ($found[$key].Kinds -notcontains $node.LocalName) {
+                $found[$key].Kinds += $node.LocalName
+            }
         }
     }
 
@@ -42,12 +47,15 @@ function Get-RsidsFromSettings {
 function Get-RsidsFromDocument {
     param([string]$Folder)
 
-    $found = @{}   # key -> @{ Value = ...; Sources = ... }
+    # key -> @{ Value; Sources; Kinds; Occurrences }
+    $found = @{}
 
     $wordFolder = Join-Path $Folder "word"
     $settingsPath = Join-Path $wordFolder "settings.xml"
 
-    foreach ($file in (Get-ChildItem -LiteralPath $wordFolder -Filter "*.xml" -File -ErrorAction SilentlyContinue)) {
+    # Recursive: also covers word/glossary/document.xml (building blocks)
+    # and any other nested story parts.
+    foreach ($file in (Get-ChildItem -LiteralPath $wordFolder -Filter "*.xml" -Recurse -File -ErrorAction SilentlyContinue)) {
         if ($file.FullName -eq $settingsPath) { continue }
 
         try {
@@ -58,7 +66,8 @@ function Get-RsidsFromDocument {
             continue
         }
 
-        # Any attribute whose local name starts with "rsid" is a revision id,
+        # Any attribute whose local name starts with "rsid" is a revision id:
+        # rsidR / rsidRDefault / rsidP / rsidRPr / rsidDel / rsidTr / ...
         # regardless of which namespace/prefix the producer used.
         foreach ($attr in $doc.SelectNodes("//@*[starts-with(local-name(),'rsid')]")) {
             $val = $attr.Value
@@ -66,11 +75,16 @@ function Get-RsidsFromDocument {
 
             $key = $val.ToUpperInvariant()
             if (-not $found.ContainsKey($key)) {
-                $found[$key] = @{ Value = $val; Sources = @() }
+                $found[$key] = @{ Value = $val; Sources = @(); Kinds = @(); KindCounts = @{} }
             }
             if ($found[$key].Sources -notcontains $file.Name) {
                 $found[$key].Sources += $file.Name
             }
+            if ($found[$key].Kinds -notcontains $attr.LocalName) {
+                $found[$key].Kinds += $attr.LocalName
+                $found[$key].KindCounts[$attr.LocalName] = 0
+            }
+            $found[$key].KindCounts[$attr.LocalName]++
         }
     }
 
@@ -104,13 +118,16 @@ else {
             $inMeta = $metadataRsids.ContainsKey($key)
             $inDoc  = $documentRsids.ContainsKey($key)
 
-            $value = if ($inDoc) { $documentRsids[$key].Value } else { $metadataRsids[$key] }
+            $value = if ($inDoc) { $documentRsids[$key].Value } else { $metadataRsids[$key].Value }
             $sources = if ($inDoc) { ($documentRsids[$key].Sources -join ", ") } else { "" }
+            $kinds = if ($inDoc) { ($documentRsids[$key].Kinds -join ", ") }
+                     else { ($metadataRsids[$key].Kinds -join ", ") }
 
             $row = [PSCustomObject]@{
-                RSID        = $value
-                InSettings  = $(if ($inMeta) { "yes" } else { "no" })
-                InDocument  = $(if ($inDoc) { "yes" } else { "no" })
+                RSID         = $value
+                InSettings   = $(if ($inMeta) { "yes" } else { "no" })
+                InDocument   = $(if ($inDoc) { "yes" } else { "no" })
+                Kinds        = $kinds
                 DocumentPart = $sources
             }
 
@@ -127,6 +144,34 @@ else {
         Write-Host "RSIDs in document:     $(@($documentRsids.Keys).Count)"
         Write-Host ""
 
+        # Explicitly show which RSID kinds (paragraph, run, run properties,
+        # deletion, table row, ...) were found, including zero-count ones.
+        $knownKinds = @("rsidR", "rsidRDefault", "rsidP", "rsidRPr", "rsidDel", "rsidSect", "rsidTr")
+        $kindSummary = @{}
+        foreach ($k in $knownKinds) { $kindSummary[$k] = @{ RSIDs = 0; Occurrences = 0 } }
+        foreach ($v in $documentRsids.Values) {
+            foreach ($k in $v.KindCounts.Keys) {
+                if (-not $kindSummary.ContainsKey($k)) { $kindSummary[$k] = @{ RSIDs = 0; Occurrences = 0 } }
+                $kindSummary[$k].RSIDs++
+                $kindSummary[$k].Occurrences += $v.KindCounts[$k]
+            }
+        }
+
+        if ($documentRsids.Count -gt 0) {
+            Write-Host "RSID kinds found in the document (p/r/etc):" -ForegroundColor Cyan
+            $kindRows = foreach ($k in ($kindSummary.Keys | Sort-Object)) {
+                [PSCustomObject]@{
+                    Kind        = $k
+                    RSIDs       = $kindSummary[$k].RSIDs
+                    Occurrences = $kindSummary[$k].Occurrences
+                }
+            }
+            $kindRows | Format-Table Kind, RSIDs, Occurrences -AutoSize | Out-Host
+            Write-Host "Any other rsid* attribute name would appear in this table as well." -ForegroundColor DarkGray
+            Write-Host "w14:paraId / w14:textId are unique IDs, not RSIDs, and are not compared." -ForegroundColor DarkGray
+            Write-Host ""
+        }
+
         if ($metadataRsids.Count -eq 0 -and $documentRsids.Count -eq 0) {
             Write-Host "No RSIDs found in settings.xml or in the document." -ForegroundColor Yellow
         }
@@ -137,7 +182,7 @@ else {
             Write-Host "Only in the document (not listed in settings.xml):" -ForegroundColor Yellow
             if ($onlyInDocument.Count -gt 0) {
                 $onlyInDocument | Sort-Object RSID |
-                    Format-Table RSID, DocumentPart -AutoSize | Out-Host
+                    Format-Table RSID, Kinds, DocumentPart -AutoSize | Out-Host
             }
             else { Write-Host "(none)" }
 
@@ -154,7 +199,7 @@ else {
             Write-Host ""
             Write-Host "All RSIDs ($($shared.Count) in both):" -ForegroundColor Cyan
             ($onlyInDocument + $onlyInMetadata + $shared) | Sort-Object RSID |
-                Format-Table RSID, InSettings, InDocument, DocumentPart -AutoSize | Out-Host
+                Format-Table RSID, InSettings, InDocument, Kinds, DocumentPart -AutoSize | Out-Host
         }
     }
 }

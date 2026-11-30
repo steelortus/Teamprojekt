@@ -32,10 +32,10 @@ run './main.ps1'
 - [?] What characters are counted by docx that are not counted by script?
 - [x] Compare RSIDs from settings.xml to document.xml
 - [x] Do Word and Writer count differently - no
-- [ ] Change a file multiple times and compare the RSIDs
-- [ ] Get list of languages and percentages how many percent are that language
+- [x] Change a file multiple times and compare the RSIDs (independent `RSID-Test/exportRsids.ps1`, see below)
+- [x] Get list of languages and percentages how many percent are that language
 - [ ] Where are all the RSIDs
-- [ ] Are all RSIDs (p/r/etc) chacked in the compare RSIDs script
+- [x] Are all RSIDs (p/r/etc) checked in the compare RSIDs script (all `rsid*` attributes, incl. rsidSect/rsidTr, recursively in word/*.xml)
 - [ ] Wie ändern sich RSIDs, wenn Dokumente verändert werden. (neues zeichen, zeichen löschen, neuer paragraph, etc)
 
 
@@ -43,8 +43,14 @@ run './main.ps1'
 - [ ] Was ist versionsnummer? Intern öffentlich identisch? Wann auf den markt gekommen
 - [x] Datastructure for changes across versions and versions across time -> multiple CSVs
 - [x] change metadata to test calculations vs read (number of words)
-- [ ] dev-script to auto tell all RSIDs with one click
-- [ ] script um die datei wieder zu zippen
+- [x] dev-script to auto tell all RSIDs with one click
+- [x] script um die datei wieder zu zippen
+
+
+
+## Next Task:
+- [ ] Implementierung for Powerpoint
+- [ ] Implementierung for Excel
 
 
 
@@ -55,3 +61,12 @@ run './main.ps1'
     - `ProccessorAgreement.docx` 579/58
     - `SoftwareOrder.docx` 43/1
 - [ ] RSID sind zu unterschiedlich `ProccessorAgreement.docx`: 170 settings.xml vs 48 document parts -> daher auch keine ermittlung der RSIDs
+
+## RSID change over time:
+`RSID-Test/exportRsids.ps1` is independent of `main.ps1`. Run
+`pwsh -File RSID-Test/exportRsids.ps1` after each save of `RSID-Test/changefile.docx`.
+It writes a timestamped `rsids-<time>.csv` (every RSID occurrence with kind, part,
+element path and text snippet) and appends to `rsid-history.csv`, where each RSID
+is marked `new`, `doc-added`, `doc-removed`, `unchanged` or `gone` relative to the
+previous snapshot. `doc-removed` means the RSID is still in settings.xml but no
+longer used in any document part - the normal signal for deleted text.

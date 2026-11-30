@@ -17,7 +17,8 @@ $foundScripts = @(
 # Keep a sensible order for the known scripts; any new script is appended
 # alphabetically, so adding a file to this folder is enough to register it.
 $preferredOrder = @(
-    "fileToFolder.ps1"
+    "fileToFolder.ps1",
+    "folderToZip.ps1"
 )
 
 $scripts = @(

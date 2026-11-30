@@ -45,13 +45,14 @@ $documents = @(
 )
 
 # All analysis scripts from this folder except the launcher, the dev tools and
-# the two scripts that are handled separately below.
+# the scripts that are handled separately below.
 $analysisScripts = @(
     Get-ChildItem -LiteralPath $scriptFolder -Filter "*.ps1" -File |
         Where-Object {
             $_.Name -ne "main.ps1" -and
             $_.Name -notlike "dev-*" -and
             $_.Name -ne "fileToFolder.ps1" -and
+            $_.Name -ne "folderToZip.ps1" -and
             $_.Name -ne "compareOutput.ps1"
         } |
         Sort-Object Name
