@@ -20,11 +20,15 @@ run './main.ps1'
 - [x] In welchen Zeiträumen wurden diese Sprachkennzeichnungen verwendet (ab welchem Zeitpunkt eingeführt/veraltet?)
 - [ ] Ermittlung RSIDs für Dokument, paragraphs, runs
 - [x] Abgleich RSIDs in Dokument mit RSIDs in Metadaten (List all RSIDs only on one of them both)
+- [ ] Relation zwischen RSID von Paragraph und Run in Paragraph (zeitliche abfolge)
+- [ ] language und office release check jetzt auch noch für fonts
+- [ ] Check RSID to track changes
+- [ ] highlight.ps1 (doc, RSID) show everything that RSID touches, with word as viewer
 
 
 ## Optional Tasks:
 - [x] dateiendung nicht verwenden um die richtige auslese zu finden
-- [ ] datastructure for versions, releases, fontreleases, also: fontrelease vs fontrelease in software
+- [x] datastructure for versions, releases, fontreleases, also: fontrelease vs fontrelease in software
 - [ ] rsid (revision safe identifiers) nutzen finden. verleich word vs libreoffice
 - [x] change main to scan for ps1 scripts instead of manually saving them.
 - [x] Dev-script to automatically test multiple files
@@ -37,20 +41,24 @@ run './main.ps1'
 - [ ] Where are all the RSIDs
 - [x] Are all RSIDs (p/r/etc) checked in the compare RSIDs script (all `rsid*` attributes, incl. rsidSect/rsidTr, recursively in word/*.xml)
 - [ ] Wie ändern sich RSIDs, wenn Dokumente verändert werden. (neues zeichen, zeichen löschen, neuer paragraph, etc)
+- [ ] subsskripte sollen in einem unterordner neben main liegen (decluttering)
+- [ ] RSID für copierten text (word-file ctrl+c word-file-2 ctrl+v)
 
 
 ## Thinking for later:
-- [ ] Was ist versionsnummer? Intern öffentlich identisch? Wann auf den markt gekommen
+- [-] Was ist versionsnummer? Intern öffentlich identisch? Wann auf den markt gekommen
 - [x] Datastructure for changes across versions and versions across time -> multiple CSVs
 - [x] change metadata to test calculations vs read (number of words)
 - [x] dev-script to auto tell all RSIDs with one click
 - [x] script um die datei wieder zu zippen
+- [ ] docx -> odt -> docx
 
 
 
-## Next Task:
-- [ ] Implementierung for Powerpoint
-- [ ] Implementierung for Excel
+## Next Possible Task:
+- [ ] Implementierung für Powerpoint
+- [ ] Implementierung für Excel
+- [ ] Mark changes from version x to version y in document
 
 
 
@@ -60,7 +68,7 @@ run './main.ps1'
     - `test_long.docx` 133/35
     - `ProccessorAgreement.docx` 579/58
     - `SoftwareOrder.docx` 43/1
-- [ ] RSID sind zu unterschiedlich `ProccessorAgreement.docx`: 170 settings.xml vs 48 document parts -> daher auch keine ermittlung der RSIDs
+- [x] RSID sind zu unterschiedlich `ProccessorAgreement.docx`: 170 settings.xml vs 48 document parts -> daher auch keine ermittlung der RSIDs : Gewollt
 
 ## RSID change over time:
 `RSID-Test/exportRsids.ps1` is independent of `main.ps1`. Run
