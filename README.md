@@ -20,11 +20,13 @@ run './main.ps1'
 - [x] In welchen Zeiträumen wurden diese Sprachkennzeichnungen verwendet (ab welchem Zeitpunkt eingeführt/veraltet?)
 - [ ] Ermittlung RSIDs für Dokument, paragraphs, runs
 - [x] Abgleich RSIDs in Dokument mit RSIDs in Metadaten (List all RSIDs only on one of them both)
-- [ ] Relation zwischen RSID von Paragraph und Run in Paragraph (zeitliche abfolge)
-- [ ] language und office release check jetzt auch noch für fonts
+- [x] Relation zwischen RSID von Paragraph und Run in Paragraph (zeitliche abfolge)
+- [x] language und office release check jetzt auch noch für fonts
 - [ ] Check RSID to track changes
-- [ ] highlight.ps1 (doc, RSID) show everything that RSID touches, with word as viewer
-
+- [x] highlight.ps1 (doc, RSID) show everything that RSID touches, with word as viewer
+- [ ] Skript zum hinzufügen von Kommentaren für jeden run mit seiner zugehörigen RSID.
+- [ ] Skripte Optimieren für einen besseren Workflow
+- [ ] Anhand der Relation der RSIDs in Paragraphen und runs eine art timeline von veränderungen aufbauen (meist geht das nicht ganz, aber sollen wir trotzdem versuchen)
 
 ## Optional Tasks:
 - [x] dateiendung nicht verwenden um die richtige auslese zu finden
@@ -43,7 +45,7 @@ run './main.ps1'
 - [ ] Wie ändern sich RSIDs, wenn Dokumente verändert werden. (neues zeichen, zeichen löschen, neuer paragraph, etc)
 - [ ] subsskripte sollen in einem unterordner neben main liegen (decluttering)
 - [ ] RSID für copierten text (word-file ctrl+c word-file-2 ctrl+v)
-
+- [ ] RSIDdefault eines Paragraphen wird verwendet, um Platz zu sparen, wenn runs innerhalb dieses Paragraphen die gleiche RSID hätten
 
 ## Thinking for later:
 - [-] Was ist versionsnummer? Intern öffentlich identisch? Wann auf den markt gekommen
