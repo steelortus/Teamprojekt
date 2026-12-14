@@ -2,12 +2,29 @@
 
 Powershell Skripte für OOXML-Forensik
 
-Scripts have to be run in the same folder as the document that is is to be run on.
+## How tu run:
+Launcher im Repository-Wurzelverzeichnis starten:
 
-run './main.ps1'
+```powershell
+pwsh -File ./scripts/main.ps1
+```
 
+Alternativ `./main.ps1` direkt im Ordner `scripts/` starten. Der Launcher findet alle Aufgaben-Skripte in `scripts/scripts/` automatisch und zeigt sie in einem Menü an, sodass keine Pfade eingetippt werden müssen. Das zu analysierende Dokument neben `main.ps1` (in `scripts/`) ablegen; Dokument und zugehöriger `result-<name>`-Ordner werden dann dort zur Auswahl angeboten.
 
-## Current Tasks:
+## Current Features:
+- Office-/OpenDocument-Dateien in ihre XML-Teile entpacken und wieder zu einem Dokument packen
+- Metadaten per XSLT nach CSV konvertieren
+- Autor, Anwendungs-/Versionsinformationen und Dokumenteigenschaften auslesen
+- Zeichen und Absätze zählen und mit den Metadatenwerten vergleichen
+- Verwendete Sprachen mit ihrem Anteil auflisten und gegen ihre Einführungsdaten prüfen
+- Schriftnutzung gegen Schrift-Release-Daten prüfen
+- RSIDs aus `settings.xml` mit denen in den Dokumentteilen vergleichen
+- Alles hervorheben, was eine einzelne RSID in Word berührt
+- Aus RSIDs eine Timeline der Bearbeitungssitzungen mit Konfidenzstufen und CSV-Export schätzen
+
+## TODOs:
+
+### Current Tasks:
 - [x] Script um OO dokumente in Folder zu konvertieren
 - [x] Word Excel PP where metadata? (Abgesehen davon erstmal nur Word)
 - [x] metadata xml to csv via xslt
@@ -26,9 +43,9 @@ run './main.ps1'
 - [x] highlight.ps1 (doc, RSID) show everything that RSID touches, with word as viewer
 - [ ] Skript zum hinzufügen von Kommentaren für jeden run mit seiner zugehörigen RSID.
 - [x] Skripte Optimieren für einen besseren Workflow
-- [ ] Anhand der Relation der RSIDs in Paragraphen und runs eine art timeline von veränderungen aufbauen (meist geht das nicht ganz, aber sollen wir trotzdem versuchen)
+- [x] Anhand der Relation der RSIDs in Paragraphen und runs eine art timeline von veränderungen aufbauen (meist geht das nicht ganz, aber sollen wir trotzdem versuchen)
 
-## Optional Tasks:
+### Optional Tasks:
 - [x] dateiendung nicht verwenden um die richtige auslese zu finden
 - [x] datastructure for versions, releases, fontreleases, also: fontrelease vs fontrelease in software
 - [ ] rsid (revision safe identifiers) nutzen finden. verleich word vs libreoffice
@@ -47,7 +64,7 @@ run './main.ps1'
 - [ ] RSID für copierten text (word-file ctrl+c word-file-2 ctrl+v)
 - [ ] RSIDdefault eines Paragraphen wird verwendet, um Platz zu sparen, wenn runs innerhalb dieses Paragraphen die gleiche RSID hätten
 
-## Thinking for later:
+### Thinking for later:
 - [-] Was ist versionsnummer? Intern öffentlich identisch? Wann auf den markt gekommen
 - [x] Datastructure for changes across versions and versions across time -> multiple CSVs
 - [x] change metadata to test calculations vs read (number of words)
@@ -57,10 +74,11 @@ run './main.ps1'
 
 
 
-## Next Possible Task:
+### Next Possible Task:
 - [ ] Implementierung für Powerpoint
 - [ ] Implementierung für Excel
 - [ ] Mark changes from version x to version y in document
+- [ ] GUI additional to existing TUI
 
 
 
@@ -72,7 +90,8 @@ run './main.ps1'
     - `SoftwareOrder.docx` 43/1
 - [x] RSID sind zu unterschiedlich `ProccessorAgreement.docx`: 170 settings.xml vs 48 document parts -> daher auch keine ermittlung der RSIDs : Gewollt
 
-## RSID change over time:
+## Information:
+### RSID change over time:
 `RSID-Test/exportRsids.ps1` is independent of `main.ps1`. Run
 `pwsh -File RSID-Test/exportRsids.ps1` after each save of `RSID-Test/changefile.docx`.
 It writes a timestamped `rsids-<time>.csv` (every RSID occurrence with kind, part,
