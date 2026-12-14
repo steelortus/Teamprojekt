@@ -6,7 +6,9 @@
 # Everything that does not fit is listed explicitly.
 
 $resultFolder = $env:SELECTED_RESULT_FOLDER
-$csvPath = Join-Path $PSScriptRoot "compareOutput" "languageTags.csv"
+$workingDirectory = $env:ROOT_FOLDER
+$path = Join-Path $workingDirectory "compareOutput"
+$csvPath = Join-Path $path "languageTags.csv"
 
 function Add-Finding {
     param($List, $Tag, $Slot, $Part, $Scope, $Where)

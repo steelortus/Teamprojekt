@@ -1,5 +1,7 @@
 
-$scriptFolder = $PSScriptRoot
+$rootFolder = $PSScriptRoot
+$env:ROOT_FOLDER = $rootFolder
+$scriptFolder = Join-Path $rootFolder "scripts"
 
 # Auto-discover the scripts in this folder. Scripts starting with "dev-" are
 # development tools and are not shown in the interactive menu.
@@ -18,7 +20,7 @@ $foundScripts = @(
 # alphabetically, so adding a file to this folder is enough to register it.
 $preferredOrder = @(
     "fileToFolder.ps1",
-    "folderToZip.ps1"
+    "folderToFile.ps1"
 )
 
 $scripts = @(
@@ -67,7 +69,7 @@ while ($true) {
     # Most scripts need a result folder selected by the menu
     if ($selectedScript -notin $noResultFolderScripts) {
         $resultFolders = @(
-            Get-ChildItem -LiteralPath $scriptFolder -Directory |
+            Get-ChildItem -LiteralPath $rootFolder -Directory |
                 Where-Object {
                     $_.Name -match '^result-.+'
                 } |
@@ -107,16 +109,60 @@ while ($true) {
         $env:SELECTED_RESULT_FOLDER = $selectedResultFolder
     }
 
+    if ($selectedScript -in $noResultFolderScripts) {
+        $documents = @(
+            Get-ChildItem -LiteralPath $rootFolder -File |
+                Where-Object {
+                    $_.Extension -in '.docx', '.odt', '.zip' -and $_.Name -notlike '~$*'
+                } |
+                Sort-Object Name
+        )
+
+        if ($documents.Count -eq 0) {
+            Write-Host "No documents found. Please put them in the same folder as the main.ps1 script." `
+                -ForegroundColor Red
+            Read-Host "Press Enter to continue"
+            continue
+        }
+
+        Write-Host ""
+        Write-Host "Available documents:" -ForegroundColor Cyan
+
+        for ($i = 0; $i -lt $documents.Count; $i++) {
+            Write-Host "$($i + 1). $($documents[$i].Name)"
+        }
+
+        Write-Host ""
+
+        do {
+            $docChoice = Read-Host "Choose a document (1-$($documents.Count))"
+            $validChoice = $docChoice -match '^\d+$' -and
+                [int]$docChoice -ge 1 -and
+                [int]$docChoice -le $documents.Count
+
+            if (-not $validChoice) {
+                Write-Host "Invalid selection. Try again." -ForegroundColor Red
+            }
+        } until ($validChoice)
+
+        $selectedDocument = $documents[[int]$docChoice - 1].FullName
+
+        $env:SELECTED_DOCUMENT = $selectedDocument
+    }
+
     Clear-Host
     Write-Host "Running $selectedScript..." -ForegroundColor Yellow
     Write-Host "------------------------------"
 
     if (Test-Path -LiteralPath $scriptPath -PathType Leaf) {
+        $ErrorActionPreference = 'Stop'
         try {
             & $scriptPath
         }
         catch {
-            Write-Host "Error running script: $_" -ForegroundColor Red
+            Write-Host "Script crashed: $_" -ForegroundColor Red
+            Write-Host $_.ScriptStackTrace -ForegroundColor Red
+            Read-Host "Press Enter to close"
         }
     }
     else {
@@ -126,6 +172,8 @@ while ($true) {
 
 # Clean up the environment variable when exiting
 Remove-Item Env:\SELECTED_RESULT_FOLDER -ErrorAction SilentlyContinue
+Remove-Item Env:\SELECTED_DOCUMENT -ErrorAction SilentlyContinue
+Remove-Item Env:\ROOT_FOLDER -ErrorAction SilentlyContinue
 
 Write-Host "Goodbye!" -ForegroundColor Cyan
 

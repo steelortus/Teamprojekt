@@ -2,6 +2,9 @@
 # Get the selected result folder from main.ps1
 $resultFolder = $env:SELECTED_RESULT_FOLDER
 
+# Proper encoding
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
 if (-not $resultFolder -or
     -not (Test-Path -LiteralPath $resultFolder -PathType Container)) {
     Write-Host "No valid result folder selected." -ForegroundColor Red
@@ -15,7 +18,9 @@ else {
     else {
         try {
             # Read the document metadata
-            [xml]$metadata = Get-Content -LiteralPath $metadataPath -Raw -ErrorAction Stop
+            #[xml]$metadata = Get-Content -LiteralPath $metadataPath -Raw -ErrorAction Stop
+            $metadata = New-Object System.Xml.XmlDocument
+            $metadata.Load((Convert-Path -LiteralPath $metadataPath))
 
             # Find the author (creator) element, regardless of namespace
             $authorNode = $metadata.SelectSingleNode(

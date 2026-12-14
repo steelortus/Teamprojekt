@@ -13,8 +13,8 @@
        The original folder is never modified.
 
 .EXAMPLE
-    .\Highlight-Rsid.ps1
-    .\Highlight-Rsid.ps1 -FolderName .\MyDocument -Rsid 00A1B2C3
+    .\Highlight.ps1
+    .\Highlight.ps1 -FolderName .\MyDocument -Rsid 00A1B2C3
 #>
 
 
@@ -43,6 +43,8 @@ function Fail([string]$Message) {
 # ---------------------------------------------------------------------------
 # Step 1: read input and validate
 # ---------------------------------------------------------------------------
+if ($env:SELECTED_RESULT_FOLDER) { $FolderName = $env:SELECTED_RESULT_FOLDER }
+
 if (-not $FolderName) { $FolderName = Read-Host 'Folder name (unzipped .docx)' }
 if (-not $Rsid)       { $Rsid       = Read-Host 'RSID (8 hex digits, e.g. 00A1B2C3)' }
 

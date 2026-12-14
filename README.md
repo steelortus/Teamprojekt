@@ -25,7 +25,7 @@ run './main.ps1'
 - [ ] Check RSID to track changes
 - [x] highlight.ps1 (doc, RSID) show everything that RSID touches, with word as viewer
 - [ ] Skript zum hinzufügen von Kommentaren für jeden run mit seiner zugehörigen RSID.
-- [ ] Skripte Optimieren für einen besseren Workflow
+- [x] Skripte Optimieren für einen besseren Workflow
 - [ ] Anhand der Relation der RSIDs in Paragraphen und runs eine art timeline von veränderungen aufbauen (meist geht das nicht ganz, aber sollen wir trotzdem versuchen)
 
 ## Optional Tasks:
@@ -43,7 +43,7 @@ run './main.ps1'
 - [ ] Where are all the RSIDs
 - [x] Are all RSIDs (p/r/etc) checked in the compare RSIDs script (all `rsid*` attributes, incl. rsidSect/rsidTr, recursively in word/*.xml)
 - [ ] Wie ändern sich RSIDs, wenn Dokumente verändert werden. (neues zeichen, zeichen löschen, neuer paragraph, etc)
-- [ ] subsskripte sollen in einem unterordner neben main liegen (decluttering)
+- [x] subsskripte sollen in einem unterordner neben main liegen (decluttering)
 - [ ] RSID für copierten text (word-file ctrl+c word-file-2 ctrl+v)
 - [ ] RSIDdefault eines Paragraphen wird verwendet, um Platz zu sparen, wenn runs innerhalb dieses Paragraphen die gleiche RSID hätten
 
