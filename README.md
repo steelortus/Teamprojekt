@@ -3,7 +3,7 @@
 Powershell Skripte für OOXML-Forensik
 
 ## How tu run:
-Launcher im Repository-Wurzelverzeichnis starten:
+Launcher im Repository-Rootverzeichnis starten:
 
 ```powershell
 pwsh -File ./scripts/main.ps1
@@ -44,6 +44,9 @@ Alternativ `./main.ps1` direkt im Ordner `scripts/` starten. Der Launcher findet
 - [ ] Skript zum hinzufügen von Kommentaren für jeden run mit seiner zugehörigen RSID.
 - [x] Skripte Optimieren für einen besseren Workflow
 - [x] Anhand der Relation der RSIDs in Paragraphen und runs eine art timeline von veränderungen aufbauen (meist geht das nicht ganz, aber sollen wir trotzdem versuchen)
+- [ ] terminal-tool to turn ooxml-to-pdf (exportPDF.ps1)
+- [ ] Implementierung für Powerpoint
+- [ ] Test for powerpoints: get info about wether AI generated that Powerpoint (isAI.ps1 -> Percentage)
 
 ### Optional Tasks:
 - [x] dateiendung nicht verwenden um die richtige auslese zu finden
@@ -57,7 +60,7 @@ Alternativ `./main.ps1` direkt im Ordner `scripts/` starten. Der Launcher findet
 - [x] Do Word and Writer count differently - no
 - [x] Change a file multiple times and compare the RSIDs (independent `RSID-Test/exportRsids.ps1`, see below)
 - [x] Get list of languages and percentages how many percent are that language
-- [ ] Where are all the RSIDs
+- [x] Where are all the RSIDs
 - [x] Are all RSIDs (p/r/etc) checked in the compare RSIDs script (all `rsid*` attributes, incl. rsidSect/rsidTr, recursively in word/*.xml)
 - [ ] Wie ändern sich RSIDs, wenn Dokumente verändert werden. (neues zeichen, zeichen löschen, neuer paragraph, etc)
 - [x] subsskripte sollen in einem unterordner neben main liegen (decluttering)
@@ -75,9 +78,10 @@ Alternativ `./main.ps1` direkt im Ordner `scripts/` starten. Der Launcher findet
 
 
 ### Next Possible Task:
-- [ ] Implementierung für Powerpoint
 - [ ] Implementierung für Excel
-- [ ] Mark changes from version x to version y in document
+
+
+### Out of Scope:
 - [ ] GUI additional to existing TUI
 
 
